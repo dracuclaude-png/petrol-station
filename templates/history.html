@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}History – Petrol Station{% endblock %}
+
+{% block content %}
+<div class="card p-4">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h5 class="mb-0 fw-bold"><i class="fas fa-table-list me-2 text-secondary"></i>Records History</h5>
+    <a href="/" class="btn btn-primary btn-sm">
+      <i class="fas fa-plus me-1"></i>New Entry
+    </a>
+  </div>
+
+  {% if records %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th class="text-success">Gas Sold (L)</th>
+          <th class="text-success">Gas Stock (L)</th>
+          <th class="text-primary">Diesel Sold (L)</th>
+          <th class="text-primary">Diesel Stock (L)</th>
+          <th>Revenue ($)</th>
+          <th>Expenses ($)</th>
+          <th>Money ($)</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td>
+            <a href="/?date={{ r.date }}" class="text-decoration-none fw-semibold">{{ r.date }}</a>
+          </td>
+          <td class="text-success">{{ '%.1f'|format(r.sold_g) }}</td>
+          <td class="text-success">{{ '%.1f'|format(r.close_g) }}</td>
+          <td class="text-primary">{{ '%.1f'|format(r.sold_d) }}</td>
+          <td class="text-primary">{{ '%.1f'|format(r.close_d) }}</td>
+          <td>{{ '%.2f'|format(r.revenue) }}</td>
+          <td class="text-danger">{{ '%.2f'|format(r.expenses) }}</td>
+          <td class="{{ 'profit-pos' if r.money >= 0 else 'profit-neg' }}">
+            {{ '%.2f'|format(r.money) }}
+          </td>
+          <td>
+            <form method="post" action="/delete/{{ r.date }}"
+                  onsubmit="return confirm('Delete record for {{ r.date }}?')">
+              <button class="btn btn-sm btn-outline-danger" title="Delete">
+                <i class="fas fa-trash-alt"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% else %}
+  <div class="text-center text-muted py-5">
+    <i class="fas fa-inbox fa-3x mb-3 opacity-25"></i>
+    <p class="mb-0">No records yet. <a href="/">Add your first entry.</a></p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,4 @@
+node_modules/
+petrol.db
+*.db
+.env

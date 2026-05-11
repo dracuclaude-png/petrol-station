@@ -1,0 +1,74 @@
+<%- include('layout', {title:'Reports', page:'report', flash:null, flashType:'success'}) %>
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h5 class="mb-0 fw-bold"><i class="fas fa-chart-bar me-2 text-info"></i>Monthly Reports</h5>
+  <a href="/" class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i>New Entry</a>
+</div>
+
+<% if (months.length) { %>
+  <% for (const m of months) { %>
+  <div class="card mb-4 p-4">
+    <h6 class="fw-bold text-uppercase mb-3 text-secondary">
+      <i class="fas fa-calendar me-2"></i><%= m.month %>
+      <small class="fw-normal text-muted ms-1">(<%= m.days %> day<%= m.days!==1?'s':'' %>)</small>
+    </h6>
+    <div class="row g-3 mb-3">
+      <div class="col-6 col-md-3">
+        <div class="result-card rc-green h-100">
+          <div class="big-num text-success"><%= fmt0(m.liters_g) %></div>
+          <div class="sub-label">Gasoline Sold (L)</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="result-card rc-blue h-100">
+          <div class="big-num text-primary"><%= fmt0(m.liters_d) %></div>
+          <div class="sub-label">Diesel Sold (L)</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="result-card rc-yellow h-100">
+          <div class="big-num" style="color:#b45309">$<%= fmt2(m.revenue) %></div>
+          <div class="sub-label">Total Revenue</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="result-card rc-red h-100">
+          <div class="big-num text-danger">$<%= fmt2(m.expenses) %></div>
+          <div class="sub-label">Total Expenses</div>
+        </div>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-6 col-md-4">
+        <div class="result-card <%= m.money>=0?'rc-green':'rc-red' %> h-100">
+          <div class="big-num <%= m.money>=0?'text-success':'text-danger' %>">$<%= fmt2(m.money) %></div>
+          <div class="sub-label fw-semibold">Net Profit</div>
+        </div>
+      </div>
+      <% if (m.inv_g) { %>
+      <div class="col-6 col-md-4">
+        <div class="result-card rc-dark h-100">
+          <div class="big-num">$<%= fmt2(m.inv_g) %></div>
+          <div class="sub-label">Gasoline Purchases</div>
+        </div>
+      </div>
+      <% } %>
+      <% if (m.inv_d) { %>
+      <div class="col-6 col-md-4">
+        <div class="result-card rc-dark h-100">
+          <div class="big-num">$<%= fmt2(m.inv_d) %></div>
+          <div class="sub-label">Diesel Purchases</div>
+        </div>
+      </div>
+      <% } %>
+    </div>
+  </div>
+  <% } %>
+<% } else { %>
+<div class="card p-5 text-center text-muted">
+  <i class="fas fa-chart-bar fa-3x mb-3 opacity-25"></i>
+  <p class="mb-0">No data yet. <a href="/">Add your first entry.</a></p>
+</div>
+<% } %>
+
+<%- include('footer') %>

@@ -1,0 +1,255 @@
+<%- include('layout', {title:'Daily Entry', page:'entry', flash, flashType}) %>
+
+<div class="row g-4">
+
+  <!-- Left: Input Form -->
+  <div class="col-lg-6">
+    <div class="card p-4">
+      <h5 class="mb-3 fw-bold"><i class="fas fa-pen-to-square me-2 text-primary"></i>Daily Entry</h5>
+
+      <div class="mb-3">
+        <label class="form-label section-title">Select Date</label>
+        <input type="date" id="datePicker" class="form-control form-control-lg"
+               value="<%= sel %>" max="<%= today %>">
+      </div>
+      <hr>
+
+      <form method="post" action="/save">
+        <input type="hidden" name="date" value="<%= sel %>">
+
+        <!-- Counter Readings -->
+        <p class="section-title"><i class="fas fa-tachometer-alt me-1"></i>Pump Counter Readings</p>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label text-success fw-semibold small">⛽ Gasoline</label>
+            <input type="number" name="counter_gasoline" class="form-control" step="0.01"
+                   required placeholder="0.00" value="<%= rec ? rec.counter_gasoline : '' %>">
+          </div>
+          <div class="col-6">
+            <label class="form-label text-primary fw-semibold small">⚙️ Diesel</label>
+            <input type="number" name="counter_diesel" class="form-control" step="0.01"
+                   required placeholder="0.00" value="<%= rec ? rec.counter_diesel : '' %>">
+          </div>
+        </div>
+
+        <!-- Prices -->
+        <p class="section-title"><i class="fas fa-tag me-1"></i>Price per Liter</p>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label text-success fw-semibold small">⛽ Gasoline $</label>
+            <div class="input-group">
+              <span class="input-group-text">$</span>
+              <input type="number" name="gasoline_price" class="form-control" step="0.001"
+                     required placeholder="0.000" value="<%= rec ? rec.gasoline_price : '' %>">
+            </div>
+          </div>
+          <div class="col-6">
+            <label class="form-label text-primary fw-semibold small">⚙️ Diesel $</label>
+            <div class="input-group">
+              <span class="input-group-text">$</span>
+              <input type="number" name="diesel_price" class="form-control" step="0.001"
+                     required placeholder="0.000" value="<%= rec ? rec.diesel_price : '' %>">
+            </div>
+          </div>
+        </div>
+
+        <!-- Expenses -->
+        <p class="section-title"><i class="fas fa-receipt me-1"></i>Expenses</p>
+        <div class="input-group mb-3">
+          <span class="input-group-text">$</span>
+          <input type="number" name="expenses" class="form-control" step="0.01"
+                 placeholder="0.00" value="<%= rec ? rec.expenses : '' %>">
+        </div>
+
+        <!-- Opening Stock -->
+        <% if (need_opening) { %>
+        <div class="alert alert-warning py-2 mb-2 small">
+          <i class="fas fa-info-circle me-1"></i>
+          <strong>First entry</strong> — enter your current stock manually.
+        </div>
+        <p class="section-title"><i class="fas fa-warehouse me-1"></i>Opening Stock (manual)</p>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label text-success fw-semibold small">⛽ Gasoline (L)</label>
+            <input type="number" name="opening_stock_gasoline" class="form-control" step="0.01"
+                   required placeholder="0.00" value="<%= rec ? rec.opening_stock_gasoline : '' %>">
+          </div>
+          <div class="col-6">
+            <label class="form-label text-primary fw-semibold small">⚙️ Diesel (L)</label>
+            <input type="number" name="opening_stock_diesel" class="form-control" step="0.01"
+                   required placeholder="0.00" value="<%= rec ? rec.opening_stock_diesel : '' %>">
+          </div>
+        </div>
+        <% } else if (sug_g !== null) { %>
+        <p class="section-title"><i class="fas fa-warehouse me-1"></i>Opening Stock (auto)</p>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label text-success fw-semibold small">⛽ Gasoline (L)</label>
+            <input class="form-control bg-light text-muted" value="<%= fmt2(sug_g) %>" readonly>
+          </div>
+          <div class="col-6">
+            <label class="form-label text-primary fw-semibold small">⚙️ Diesel (L)</label>
+            <input class="form-control bg-light text-muted" value="<%= fmt2(sug_d) %>" readonly>
+          </div>
+        </div>
+        <% } %>
+
+        <!-- Invoice -->
+        <p class="section-title">
+          <i class="fas fa-truck me-1"></i>Restock Invoice
+          <span class="fw-normal text-muted">(leave blank if no delivery)</span>
+        </p>
+        <div class="card bg-light border-0 p-3 mb-2">
+          <p class="fw-semibold text-success mb-2 small">⛽ Gasoline Delivery</p>
+          <div class="row g-2">
+            <div class="col-6">
+              <input type="number" name="inv_liters_g" class="form-control" step="0.01"
+                     placeholder="Liters" value="<%= rec && rec.invoice_liters_gasoline ? rec.invoice_liters_gasoline : '' %>">
+            </div>
+            <div class="col-6">
+              <div class="input-group">
+                <span class="input-group-text">$</span>
+                <input type="number" name="inv_amount_g" class="form-control" step="0.01"
+                       placeholder="Amount" value="<%= rec && rec.invoice_amount_gasoline ? rec.invoice_amount_gasoline : '' %>">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card bg-light border-0 p-3 mb-3">
+          <p class="fw-semibold text-primary mb-2 small">⚙️ Diesel Delivery</p>
+          <div class="row g-2">
+            <div class="col-6">
+              <input type="number" name="inv_liters_d" class="form-control" step="0.01"
+                     placeholder="Liters" value="<%= rec && rec.invoice_liters_diesel ? rec.invoice_liters_diesel : '' %>">
+            </div>
+            <div class="col-6">
+              <div class="input-group">
+                <span class="input-group-text">$</span>
+                <input type="number" name="inv_amount_d" class="form-control" step="0.01"
+                       placeholder="Amount" value="<%= rec && rec.invoice_amount_diesel ? rec.invoice_amount_diesel : '' %>">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold fs-5">
+          <i class="fas fa-save me-2"></i>Save Record
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Right: Results -->
+  <div class="col-lg-6">
+    <% if (result) { %>
+    <div class="card p-4">
+      <h5 class="fw-bold mb-3">
+        <i class="fas fa-calculator me-2 text-success"></i>Results — <%= result.date %>
+      </h5>
+
+      <p class="section-title">Gasoline</p>
+      <div class="row g-2 mb-3">
+        <div class="col-6">
+          <div class="result-card rc-green">
+            <div class="big-num text-success"><%= fmt1(result.sold_g) %> L</div>
+            <div class="sub-label">Sold today</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="result-card rc-green">
+            <div class="big-num text-success"><%= fmt1(result.close_g) %> L</div>
+            <div class="sub-label">Closing stock</div>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="result-card rc-green">
+            <div class="big-num text-success">$<%= fmt2(result.rev_g) %></div>
+            <div class="sub-label">Gasoline revenue</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="section-title">Diesel</p>
+      <div class="row g-2 mb-3">
+        <div class="col-6">
+          <div class="result-card rc-blue">
+            <div class="big-num text-primary"><%= fmt1(result.sold_d) %> L</div>
+            <div class="sub-label">Sold today</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="result-card rc-blue">
+            <div class="big-num text-primary"><%= fmt1(result.close_d) %> L</div>
+            <div class="sub-label">Closing stock</div>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="result-card rc-blue">
+            <div class="big-num text-primary">$<%= fmt2(result.rev_d) %></div>
+            <div class="sub-label">Diesel revenue</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="section-title">Summary</p>
+      <div class="result-card rc-yellow">
+        <div class="big-num" style="color:#b45309">$<%= fmt2(result.revenue) %></div>
+        <div class="sub-label">Total Revenue</div>
+      </div>
+      <div class="result-card rc-red">
+        <div class="big-num text-danger">- $<%= fmt2(result.expenses) %></div>
+        <div class="sub-label">Expenses</div>
+      </div>
+      <div class="result-card <%= result.money >= 0 ? 'rc-green' : 'rc-red' %>">
+        <div class="big-num <%= result.money >= 0 ? 'text-success' : 'text-danger' %>">
+          $<%= fmt2(result.money) %>
+        </div>
+        <div class="sub-label fw-semibold">Net Money</div>
+      </div>
+
+      <% if (result.invoice_liters_gasoline || result.invoice_liters_diesel) { %>
+      <p class="section-title mt-2">Invoice / Delivery</p>
+      <% if (result.invoice_liters_gasoline) { %>
+      <div class="result-card rc-dark">
+        <span class="text-success fw-semibold">⛽ Gasoline:</span>
+        <%= fmt1(result.invoice_liters_gasoline) %> L &nbsp;·&nbsp; $<%= fmt2(result.invoice_amount_gasoline) %>
+      </div>
+      <% } %>
+      <% if (result.invoice_liters_diesel) { %>
+      <div class="result-card rc-dark">
+        <span class="text-primary fw-semibold">⚙️ Diesel:</span>
+        <%= fmt1(result.invoice_liters_diesel) %> L &nbsp;·&nbsp; $<%= fmt2(result.invoice_amount_diesel) %>
+      </div>
+      <% } %>
+      <% } %>
+
+      <div class="d-flex gap-2 mt-3">
+        <a href="/history" class="btn btn-outline-secondary flex-fill">
+          <i class="fas fa-table-list me-1"></i>History
+        </a>
+        <a href="/report" class="btn btn-outline-info flex-fill">
+          <i class="fas fa-chart-bar me-1"></i>Reports
+        </a>
+      </div>
+    </div>
+    <% } else { %>
+    <div class="card p-4 text-center text-muted d-flex align-items-center justify-content-center"
+         style="min-height:320px;">
+      <div>
+        <i class="fas fa-calculator fa-3x mb-3 opacity-25"></i>
+        <p class="fw-semibold mb-1">Results appear here after saving</p>
+        <p class="small">Fill in the form and click Save Record.</p>
+      </div>
+    </div>
+    <% } %>
+  </div>
+
+</div>
+
+<script>
+  document.getElementById('datePicker').addEventListener('change', function() {
+    window.location.href = '/?date=' + this.value;
+  });
+</script>
+
+<%- include('footer') %>
